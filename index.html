@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri GPT - Smart Farm Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav .logo {
+            color: #4CAF50;
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            color: #4CAF50;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #fff;
+        }
+
+        .logout-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #45a049;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 3rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h2 {
+            color: #4CAF50;
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .feature-card p {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .feature-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+
+        .feature-btn:hover {
+            background: #45a049;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .modal h2 {
+            color: #4CAF50;
+            margin-bottom: 1rem;
+            margin-top: 0;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        input[type="password"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+        }
+
+        .btn-secondary {
+            background: #ccc;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #bbb;
+        }
+
+        /* Image upload */
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 1rem;
+            background: #f0f0f0;
+            border: 2px dashed #4CAF50;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-input-label:hover {
+            background: #e8f5e9;
+        }
+
+        .file-input-label.dragover {
+            background: #4CAF50;
+            color: white;
+        }
+
+        /* Results Display */
+        .results-container {
+            background: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .result-item {
+            background: white;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            border-left: 3px solid #4CAF50;
+        }
+
+        .result-item h3 {
+            color: #4CAF50;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Dashboard */
+        .dashboard-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-section h2 {
+            color: #4CAF50;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        table th {
+            background: #4CAF50;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Loading spinner */
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 1rem auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Profile Icon & Dropdown */
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            background: #4CAF50;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: background 0.3s;
+            position: relative;
+            z-index: 101;
+        }
+
+        .profile-icon:hover {
+            background: #45a049;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 250px;
+            z-index: 2001;
+            display: none;
+            overflow: hidden;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin: 0 auto 0.5rem;
+        }
+
+        .profile-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-email {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .profile-menu {
+            list-style: none;
+        }
+
+        .profile-menu li {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .profile-menu li:last-child {
+            border-bottom: none;
+        }
+
+        .profile-menu a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .profile-menu a:hover {
+            background: #f5f5f5;
+            color: #4CAF50;
+        }
+
+        .profile-menu a span:first-child {
+            font-size: 1.2rem;
+            margin-right: 0.75rem;
+            width: 25px;
+        }
+
+        /* Profile Modal */
+        .profile-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            overflow: auto;
+        }
+
+        .profile-modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .profile-modal h2 {
+            color: #4CAF50;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 0.5rem;
+        }
+
+        .profile-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .profile-tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .profile-tab.active {
+            color: #4CAF50;
+            border-bottom-color: #4CAF50;
+        }
+
+        .profile-tab-content {
+            display: none;
+        }
+
+        .profile-tab-content.active {
+            display: block;
+        }
+
+        .info-group {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .info-item {
+            background: white;
+            padding: 0.75rem;
+            border-radius: 5px;
+            border-left: 3px solid #4CAF50;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 1rem;
+            margin-top: 0.25rem;
+        }
+
+        .scheme-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .scheme-card h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .scheme-card p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .scheme-card .btn-small {
+            background: white;
+            color: #667eea;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .scheme-card .btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .loan-card {
+            background: #fff3cd;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ff9800;
+            margin-bottom: 1rem;
+        }
+
+        .loan-card h3 {
+            color: #856404;
+            margin-bottom: 0.5rem;
+        }
+
+        .cost-breakdown {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cost-row:last-child {
+            border-bottom: none;
+        }
+
+        .cost-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .cost-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .cost-row.total {
+            background: #f9f9f9;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        @media (max-width: 768px) {
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-modal-content {
+                width: 95%;
+                margin: 20% auto;
+            }
+
+            .profile-dropdown {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            🌾 Agri GPT
+        </div>
+        <ul>
+            <li><a onclick="openSection('dashboard')">Dashboard</a></li>
+            <li><a onclick="openSection('crops')">Crop Recommendations</a></li>
+            <li><a onclick="openSection('soil')">Soil & Nutrients</a></li>
+            <li><a onclick="openSection('pest')">Pest Diagnosis</a></li>
+            <li><a onclick="openSection('weather')">Weather & Alerts</a></li>
+            <li><a onclick="openSection('market')">Market Insights</a></li>
+            <li><a onclick="openSection('irrigation')">Irrigation Tips</a></li>
+        </ul>
+        <div class="user-info">
+            <span id="userName">Welcome, Farmer</span>
+            <div class="profile-icon" id="profileIconBtn" onclick="toggleProfileDropdown(event)">👤
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="profile-header">
+                        <div class="profile-avatar">🌾</div>
+                        <div class="profile-name" id="dropdownName">Farmer</div>
+                        <div class="profile-email" id="dropdownEmail">farmer@agrigpt.com</div>
+                    </div>
+                    <ul class="profile-menu">
+                        <li><a href="javascript:void(0)" onclick="openProfileModal('personal'); closeDropdown();"><span>👤</span>Personal Info</a></li>
+                        <li><a href="javascript:void(0)" onclick="openProfileModal('loans'); closeDropdown();"><span>💰</span>Farm Loans</a></li>
+                        <li><a href="javascript:void(0)" onclick="openProfileModal('schemes'); closeDropdown();"><span>🏛️</span>Government Schemes</a></li>
+                        <li><a href="javascript:void(0)" onclick="openProfileModal('costs'); closeDropdown();"><span>📊</span>Cost of Cultivation</a></li>
+                        <li><a href="javascript:void(0)" onclick="openProfileModal('settings'); closeDropdown();"><span>⚙️</span>Settings</a></li>
+                        <li><a href="javascript:void(0)" onclick="logout();"><span>🚪</span>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌾 Agri GPT - Smart Farm Management System</h1>
+            <p>Empowering farmers with AI-driven insights for better yields and sustainable farming</p>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="dashboard-section hidden">
+            <h2>📊 Dashboard</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-value" id="totalFarms">5</div>
+                    <div class="stat-card-label">Total Farms</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-value" id="activeAlerts">3</div>
+                    <div class="stat-card-label">Active Alerts</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-value" id="soilHealth">78%</div>
+                    <div class="stat-card-label">Soil Health</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-value" id="expectedYield">2.5T</div>
+                    <div class="stat-card-label">Expected Yield</div>
+                </div>
+            </div>
+            
+            <h3 style="color: #4CAF50; margin-top: 2rem; margin-bottom: 1rem;">Recent Activities</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Activity</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="activitiesTable">
+                    <tr>
+                        <td>Nov 15, 2025</td>
+                        <td>Soil Analysis</td>
+                        <td><span style="color: #4CAF50; font-weight: bold;">✓ Completed</span></td>
+                        <td>Nitrogen level optimal</td>
+                    </tr>
+                    <tr>
+                        <td>Nov 14, 2025</td>
+                        <td>Pest Detection</td>
+                        <td><span style="color: #ff9800; font-weight: bold;">⚠ Warning</span></td>
+                        <td>Minor aphid presence detected</td>
+                    </tr>
+                    <tr>
+                        <td>Nov 13, 2025</td>
+                        <td>Weather Alert</td>
+                        <td><span style="color: #4CAF50; font-weight: bold;">✓ Completed</span></td>
+                        <td>Rain expected in 2 days</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <!-- Crop Recommendations -->
+            <div class="feature-card">
+                <div class="feature-card-icon">🌱</div>
+                <h2>Crop Recommendations</h2>
+                <p>Choose the best crops based on soil conditions, climate patterns, and current market trends. Get AI-powered recommendations to maximize your profits.</p>
+                <button class="feature-btn" onclick="openModal('cropModal')">Get Started</button>
+            </div>
+
+            <!-- Soil & Nutrient Guidance -->
+            <div class="feature-card">
+                <div class="feature-card-icon">🌍</div>
+                <h2>Soil & Nutrient Guidance</h2>
+                <p>Improve soil fertility with tailored nutrient suggestions. Monitor soil pH, moisture, and nutrient levels for optimal crop growth.</p>
+                <button class="feature-btn" onclick="openModal('soilModal')">Analyze Soil</button>
+            </div>
+
+            <!-- Pest & Disease Diagnosis -->
+            <div class="feature-card">
+                <div class="feature-card-icon">🔍</div>
+                <h2>Pest & Disease Diagnosis</h2>
+                <p>Upload images of your plants for quick AI-powered detection of pests and diseases. Get immediate remedies and prevention strategies.</p>
+                <button class="feature-btn" onclick="openModal('pestModal')">Upload Image</button>
+            </div>
+
+            <!-- Weather-Based Alerts -->
+            <div class="feature-card">
+                <div class="feature-card-icon">⛅</div>
+                <h2>Weather-Based Alerts</h2>
+                <p>Get timely warnings for irrigation, harvest, and crop protection. Real-time weather updates tailored to your farm location.</p>
+                <button class="feature-btn" onclick="openModal('weatherModal')">View Alerts</button>
+            </div>
+
+            <!-- Market Insights -->
+            <div class="feature-card">
+                <div class="feature-card-icon">📈</div>
+                <h2>Market Insights</h2>
+                <p>Stay updated with price trends and profitable opportunities. Make informed decisions with real-time market data and forecasts.</p>
+                <button class="feature-btn" onclick="openModal('marketModal')">Check Prices</button>
+            </div>
+
+            <!-- Smart Irrigation Tips -->
+            <div class="feature-card">
+                <div class="feature-card-icon">💧</div>
+                <h2>Smart Irrigation Tips</h2>
+                <p>Reduce water wastage and improve yield with intelligent irrigation recommendations. Optimize water usage based on soil and weather.</p>
+                <button class="feature-btn" onclick="openModal('irrigationModal')">Get Tips</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Crop Recommendations Modal -->
+    <div id="cropModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('cropModal')">&times;</span>
+            <h2>🌱 Crop Recommendations</h2>
+            
+            <div class="form-group">
+                <label>Farm Location</label>
+                <input type="text" id="cropLocation" placeholder="Enter your farm location">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Soil Type</label>
+                    <select id="soilType">
+                        <option>Select soil type</option>
+                        <option>Loamy</option>
+                        <option>Sandy</option>
+                        <option>Clay</option>
+                        <option>Silty</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>pH Level</label>
+                    <input type="number" id="phLevel" placeholder="6.5" min="4" max="9" step="0.1">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Rainfall (mm)</label>
+                    <input type="number" id="rainfall" placeholder="800">
+                </div>
+                <div class="form-group">
+                    <label>Temperature (°C)</label>
+                    <input type="number" id="temperature" placeholder="25">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Available Land Area (hectares)</label>
+                <input type="number" id="landArea" placeholder="10">
+            </div>
+
+            <div class="form-group">
+                <label>Budget for Seeds & Fertilizers</label>
+                <input type="number" id="budget" placeholder="50000">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="analyzeCrops()">Get Recommendations</button>
+                <button class="btn btn-secondary" onclick="closeModal('cropModal')">Cancel</button>
+            </div>
+
+            <div id="cropResults"></div>
+        </div>
+    </div>
+
+    <!-- Soil Analysis Modal -->
+    <div id="soilModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('soilModal')">&times;</span>
+            <h2>🌍 Soil & Nutrient Analysis</h2>
+            
+            <div class="form-group">
+                <label>Farm Name</label>
+                <input type="text" id="farmName" placeholder="Enter farm name">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Soil pH</label>
+                    <input type="number" id="soilPH" placeholder="7.0" min="4" max="9" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Soil Type</label>
+                    <select id="soilTypeAnalysis">
+                        <option>Select soil type</option>
+                        <option>Loamy</option>
+                        <option>Sandy</option>
+                        <option>Clay</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nitrogen (ppm)</label>
+                    <input type="number" id="nitrogen" placeholder="50">
+                </div>
+                <div class="form-group">
+                    <label>Phosphorus (ppm)</label>
+                    <input type="number" id="phosphorus" placeholder="30">
+                </div>
+                <div class="form-group">
+                    <label>Potassium (ppm)</label>
+                    <input type="number" id="potassium" placeholder="200">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Moisture Level (%)</label>
+                    <input type="number" id="moisture" placeholder="25" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Organic Matter (%)</label>
+                    <input type="number" id="organicMatter" placeholder="3.5">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Additional Notes</label>
+                <textarea id="soilNotes" placeholder="Any specific concerns about your soil?"></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="analyzeSoil()">Analyze Soil</button>
+                <button class="btn btn-secondary" onclick="closeModal('soilModal')">Cancel</button>
+            </div>
+
+            <div id="soilResults"></div>
+        </div>
+    </div>
+
+    <!-- Pest Detection Modal -->
+    <div id="pestModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('pestModal')">&times;</span>
+            <h2>🔍 Pest & Disease Diagnosis</h2>
+            
+            <div class="form-group">
+                <label>Affected Crop</label>
+                <select id="affectedCrop">
+                    <option>Select crop</option>
+                    <option>Wheat</option>
+                    <option>Rice</option>
+                    <option>Corn</option>
+                    <option>Cotton</option>
+                    <option>Vegetables</option>
+                    <option>Fruits</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Upload Plant Image</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="pestImage" accept="image/*">
+                    <label for="pestImage" class="file-input-label" id="pestLabel">
+                        📷 Click or drag image here
+                    </label>
+                </div>
+            </div>
+
+            <div id="imagePreview" style="margin-top: 1rem;"></div>
+
+            <div class="form-group">
+                <label>Symptoms Observed</label>
+                <textarea id="symptoms" placeholder="Describe the symptoms you see on the plant..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Area Affected (%)</label>
+                <input type="number" id="affectedArea" placeholder="30" min="0" max="100">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="analyzePest()">Diagnose</button>
+                <button class="btn btn-secondary" onclick="closeModal('pestModal')">Cancel</button>
+            </div>
+
+            <div id="pestResults"></div>
+        </div>
+    </div>
+
+    <!-- Weather Alerts Modal -->
+    <div id="weatherModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('weatherModal')">&times;</span>
+            <h2>⛅ Weather-Based Alerts</h2>
+            
+            <div class="form-group">
+                <label>Farm Location</label>
+                <input type="text" id="weatherLocation" placeholder="Enter city/district name">
+            </div>
+
+            <div id="weatherAlerts" style="margin-top: 1.5rem;"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="getWeatherAlerts()">Get Alerts</button>
+                <button class="btn btn-secondary" onclick="closeModal('weatherModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Insights Modal -->
+    <div id="marketModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('marketModal')">&times;</span>
+            <h2>📈 Market Insights</h2>
+            
+            <div class="form-group">
+                <label>Select Crop</label>
+                <select id="marketCrop">
+                    <option>Select crop</option>
+                    <option>Wheat</option>
+                    <option>Rice</option>
+                    <option>Cotton</option>
+                    <option>Sugarcane</option>
+                    <option>Vegetables</option>
+                    <option>Fruits</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Your Location/Market</label>
+                <input type="text" id="marketLocation" placeholder="Enter market name">
+            </div>
+
+            <div id="marketResults" style="margin-top: 1.5rem;"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="getMarketInsights()">Check Prices</button>
+                <button class="btn btn-secondary" onclick="closeModal('marketModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Irrigation Tips Modal -->
+    <div id="irrigationModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('irrigationModal')">&times;</span>
+            <h2>💧 Smart Irrigation Tips</h2>
+            
+            <div class="form-group">
+                <label>Crop Type</label>
+                <select id="irrigationCrop">
+                    <option>Select crop</option>
+                    <option>Rice</option>
+                    <option>Wheat</option>
+                    <option>Cotton</option>
+                    <option>Sugarcane</option>
+                    <option>Vegetables</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Soil Type</label>
+                    <select id="irrigationSoilType">
+                        <option>Select soil type</option>
+                        <option>Loamy</option>
+                        <option>Sandy</option>
+                        <option>Clay</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Current Soil Moisture (%)</label>
+                    <input type="number" id="currentMoisture" placeholder="30">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Field Area (hectares)</label>
+                    <input type="number" id="fieldArea" placeholder="10">
+                </div>
+                <div class="form-group">
+                    <label>Irrigation Method</label>
+                    <select id="irrigationMethod">
+                        <option>Select method</option>
+                        <option>Drip</option>
+                        <option>Sprinkler</option>
+                        <option>Flood</option>
+                        <option>Furrow</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Water Source</label>
+                <select id="waterSource">
+                    <option>Select source</option>
+                    <option>Borewell</option>
+                    <option>Canal</option>
+                    <option>River</option>
+                    <option>Pond</option>
+                    <option>Rainwater</option>
+                </select>
+            </div>
+
+            <div id="irrigationResults" style="margin-top: 1.5rem;"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="getIrrigationTips()">Get Recommendations</button>
+                <button class="btn btn-secondary" onclick="closeModal('irrigationModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="profile-modal">
+        <div class="profile-modal-content">
+            <span class="close" onclick="closeProfileModal()">&times;</span>
+            
+            <div class="profile-tabs">
+                <button class="profile-tab active" onclick="switchProfileTab('personal')">👤 Personal Info</button>
+                <button class="profile-tab" onclick="switchProfileTab('loans')">💰 Farm Loans</button>
+                <button class="profile-tab" onclick="switchProfileTab('schemes')">🏛️ Schemes</button>
+                <button class="profile-tab" onclick="switchProfileTab('costs')">📊 Cost Analysis</button>
+            </div>
+
+            <!-- Personal Information Tab -->
+            <div id="personal-tab" class="profile-tab-content active">
+                <h2>Personal Information</h2>
+                <div class="info-group">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="profileFullName" placeholder="Enter your full name">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="profileEmail" placeholder="Enter your email address">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mobile Number</label>
+                            <input type="tel" id="profileMobile" placeholder="Enter your mobile number">
+                        </div>
+                        <div class="form-group">
+                            <label>Farm ID</label>
+                            <input type="text" id="profileFarmId" placeholder="Enter your farm ID" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="color: #4CAF50; margin-top: 1.5rem; margin-bottom: 0.75rem;">Farm Details</h3>
+                <div class="info-group">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Location/District</label>
+                            <input type="text" id="profileLocation" placeholder="Enter your farm location">
+                        </div>
+                        <div class="form-group">
+                            <label>Total Area (hectares)</label>
+                            <input type="number" id="profileArea" placeholder="Enter total farm area">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Land Type</label>
+                            <select id="profileLandType">
+                                <option>Select land type</option>
+                                <option>Agricultural</option>
+                                <option>Hilly</option>
+                                <option>Coastal</option>
+                                <option>Irrigation</option>
+                                <option>Rain-fed</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Main Crops</label>
+                            <input type="text" id="profileCrops" placeholder="e.g., Wheat, Rice, Cotton">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-top: 1.5rem;">
+                    <button class="btn btn-primary" onclick="savePersonalInfo()">Save Information</button>
+                    <button class="btn btn-secondary" onclick="clearPersonalInfo()">Clear</button>
+                </div>
+            </div>
+
+            <!-- Farm Loans Tab -->
+            <div id="loans-tab" class="profile-tab-content">
+                <h2>Farm Loans & Credit</h2>
+                
+                <div class="loan-card">
+                    <h3>💳 Active Loan</h3>
+                    <div class="info-row">
+                        <div class="info-item">
+                            <div class="info-label">Bank Name</div>
+                            <div class="info-value">State Bank of India</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Loan ID</div>
+                            <div class="info-value">SBI-FARM-2024-5678</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-item">
+                            <div class="info-label">Loan Amount</div>
+                            <div class="info-value">₹5,00,000</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Interest Rate</div>
+                            <div class="info-value">4% per annum</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-item">
+                            <div class="info-label">Disbursed Amount</div>
+                            <div class="info-value">₹3,50,000</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Outstanding Balance</div>
+                            <div class="info-value">₹2,80,000</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-item">
+                            <div class="info-label">EMI Amount</div>
+                            <div class="info-value">₹12,500</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Next EMI Due</div>
+                            <div class="info-value">Dec 1, 2025</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="color: #4CAF50; margin-top: 1.5rem; margin-bottom: 0.75rem;">Available Loan Options</h3>
+                <div class="loan-card">
+                    <h3>🏦 Kisan Credit Card (KCC)</h3>
+                    <p>Flexible credit facility for agricultural operations</p>
+                    <p><strong>Interest Rate:</strong> 3.5% per annum</p>
+                    <p><strong>Amount:</strong> Up to ₹1,00,000</p>
+                    <button class="btn-small" onclick="applyForLoan()">Apply Now</button>
+                </div>
+
+                <div class="loan-card">
+                    <h3>💼 Term Loan for Equipment</h3>
+                    <p>Loan for purchase of farm equipment and machinery</p>
+                    <p><strong>Interest Rate:</strong> 5% per annum</p>
+                    <p><strong>Amount:</strong> Up to ₹10,00,000</p>
+                    <button class="btn-small" onclick="applyForLoan()">Apply Now</button>
+                </div>
+            </div>
+
+            <!-- Government Schemes Tab -->
+            <div id="schemes-tab" class="profile-tab-content">
+                <h2>Government Schemes & Subsidies</h2>
+                
+                <div class="scheme-card">
+                    <h3>🌾 Pradhan Mantri Krishi Sinchayee Yojana (PMKSY)</h3>
+                    <p>Subsidy up to 50% for irrigation infrastructure</p>
+                    <p><strong>Benefits:</strong> Drip irrigation, sprinkler systems, water harvesting</p>
+                    <p><strong>Eligibility:</strong> Farmers with 1-5 hectares</p>
+                    <button class="btn-small" onclick="enrollScheme()">Learn More</button>
+                </div>
+
+                <div class="scheme-card">
+                    <h3>🚜 Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)</h3>
+                    <p>Direct income support to farmer families</p>
+                    <p><strong>Benefits:</strong> ₹2000 per acre x 2 per year = ₹4000/acre/year</p>
+                    <p><strong>Status:</strong> ✓ Enrolled - Next installment Dec 2025</p>
+                    <button class="btn-small" onclick="enrollScheme()">View Details</button>
+                </div>
+
+                <div class="scheme-card">
+                    <h3>🛡️ Pradhan Mantri Fasal Bima Yojana (PMFBY)</h3>
+                    <p>Crop insurance for protection against crop losses</p>
+                    <p><strong>Premium:</strong> 2% for Kharif, 1.5% for Rabi</p>
+                    <p><strong>Coverage:</strong> 70-80% of average yield</p>
+                    <button class="btn-small" onclick="enrollScheme()">Enroll Now</button>
+                </div>
+
+                <div class="scheme-card">
+                    <h3>🌱 Paramparagat Krishi Vikas Yojana (PKVY)</h3>
+                    <p>Support for organic farming practices</p>
+                    <p><strong>Subsidy:</strong> ₹20,000 per hectare for 3 years</p>
+                    <p><strong>Requirements:</strong> Minimum 0.5 hectare</p>
+                    <button class="btn-small" onclick="enrollScheme()">Apply</button>
+                </div>
+            </div>
+
+            <!-- Cost of Cultivation Tab -->
+            <div id="costs-tab" class="profile-tab-content">
+                <h2>Cost of Cultivation Analysis</h2>
+                
+                <h3 style="color: #4CAF50; margin-bottom: 1rem;">Wheat Cultivation (10 hectares)</h3>
+                <div class="cost-breakdown">
+                    <div class="cost-row">
+                        <span class="cost-label">Land Preparation</span>
+                        <span class="cost-value">₹15,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Seeds (40 kg @ ₹30/kg)</span>
+                        <span class="cost-value">₹12,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Fertilizers & Pesticides</span>
+                        <span class="cost-value">₹45,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Labour (80 man-days @ ₹300)</span>
+                        <span class="cost-value">₹24,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Irrigation (8 times)</span>
+                        <span class="cost-value">₹16,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Harvesting & Threshing</span>
+                        <span class="cost-value">₹20,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Transportation</span>
+                        <span class="cost-value">₹8,000</span>
+                    </div>
+                    <div class="cost-row total">
+                        <span class="cost-label">TOTAL COST</span>
+                        <span class="cost-value">₹1,40,000 (₹14,000/hectare)</span>
+                    </div>
+                </div>
+
+                <div style="background: #d4edda; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; margin-top: 1.5rem;">
+                    <h4 style="color: #155724; margin-bottom: 0.5rem;">💰 Expected Returns</h4>
+                    <p><strong>Expected Yield:</strong> 50 quintals (5 tons)</p>
+                    <p><strong>Market Price:</strong> ₹2,800/quintal</p>
+                    <p><strong>Gross Revenue:</strong> ₹1,40,000</p>
+                    <p style="margin-top: 0.5rem; border-top: 1px solid #155724; padding-top: 0.5rem;"><strong>Net Profit:</strong> ₹0 (Break-even)</p>
+                </div>
+
+                <h3 style="color: #4CAF50; margin-bottom: 1rem; margin-top: 1.5rem;">Rice Cultivation (5 hectares)</h3>
+                <div class="cost-breakdown">
+                    <div class="cost-row">
+                        <span class="cost-label">Land Preparation & Puddling</span>
+                        <span class="cost-value">₹12,500</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Seeds (25 kg @ ₹50/kg)</span>
+                        <span class="cost-value">₹6,250</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Fertilizers & Pesticides</span>
+                        <span class="cost-value">₹25,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Labour (100 man-days @ ₹300)</span>
+                        <span class="cost-value">₹30,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Irrigation (10 times)</span>
+                        <span class="cost-value">₹15,000</span>
+                    </div>
+                    <div class="cost-row">
+                        <span class="cost-label">Harvesting & Threshing</span>
+                        <span class="cost-value">₹12,500</span>
+                    </div>
+                    <div class="cost-row total">
+                        <span class="cost-label">TOTAL COST</span>
+                        <span class="cost-value">₹1,01,250 (₹20,250/hectare)</span>
+                    </div>
+                </div>
+
+                <div style="background: #d4edda; padding: 1rem; border-radius: 8px; margin-top: 1.5rem;">
+                    <h4 style="color: #155724; margin-bottom: 0.5rem;">💰 Expected Returns</h4>
+                    <p><strong>Expected Yield:</strong> 30 quintals (3 tons)</p>
+                    <p><strong>Market Price:</strong> ₹3,500/quintal</p>
+                    <p><strong>Gross Revenue:</strong> ₹1,05,000</p>
+                    <p style="margin-top: 0.5rem; border-top: 1px solid #155724; padding-top: 0.5rem;"><strong>Net Profit:</strong> ₹3,750</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        window.addEventListener('load', function() {
+            loadUserName();
+            setupFileUpload();
+            loadProfileData();
+        });
+
+        // Load user name from localStorage
+        function loadUserName() {
+            const userName = localStorage.getItem('farmerName');
+            if (userName) {
+                document.getElementById('userName').textContent = 'Welcome, ' + userName;
+                document.getElementById('dropdownName').textContent = userName;
+            }
+        }
+
+        // Load profile data from localStorage
+        function loadProfileData() {
+            const personalInfo = localStorage.getItem('personalInfo');
+            
+            if (personalInfo) {
+                const info = JSON.parse(personalInfo);
+                document.getElementById('profileFullName').value = info.fullName || '';
+                document.getElementById('profileEmail').value = info.email || '';
+                document.getElementById('profileMobile').value = info.mobile || '';
+                document.getElementById('profileLocation').value = info.location || '';
+                document.getElementById('profileArea').value = info.area || '';
+                document.getElementById('profileLandType').value = info.landType || 'Select land type';
+                document.getElementById('profileCrops').value = info.crops || '';
+                document.getElementById('profileFarmId').value = info.farmId || 'Auto-generated';
+                
+                document.getElementById('profileFullName').textContent = info.fullName;
+                document.getElementById('dropdownEmail').textContent = info.email;
+            } else {
+                // Set auto-generated Farm ID
+                document.getElementById('profileFarmId').value = 'FARM-' + new Date().getFullYear() + '-' + Math.floor(Math.random() * 9999);
+            }
+        }
+
+        // Toggle Profile Dropdown
+        function toggleProfileDropdown(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close Dropdown
+        function closeDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.remove('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            const profileIcon = document.getElementById('profileIconBtn');
+            const dropdown = document.getElementById('profileDropdown');
+            
+            if (!profileIcon.contains(e.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Open Profile Modal
+        function openProfileModal(tab) {
+            const modal = document.getElementById('profileModal');
+            modal.style.display = 'block';
+            
+            // Hide all tabs
+            document.querySelectorAll('.profile-tab-content').forEach(t => {
+                t.classList.remove('active');
+            });
+            
+            // Remove active from all buttons
+            document.querySelectorAll('.profile-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            const tabElement = document.getElementById(tab + '-tab');
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+            
+            // Activate corresponding button
+            const buttons = document.querySelectorAll('.profile-tab');
+            if (tab === 'personal') buttons[0].classList.add('active');
+            else if (tab === 'loans') buttons[1].classList.add('active');
+            else if (tab === 'schemes') buttons[2].classList.add('active');
+            else if (tab === 'costs') buttons[3].classList.add('active');
+        }
+
+        // Close Profile Modal
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        // Switch Profile Tabs
+        function switchProfileTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.profile-tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.profile-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            const tabElement = document.getElementById(tabName + '-tab');
+            if (tabElement) {
+                tabElement.classList.add('active');
+            }
+
+            // Add active class to clicked button
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Edit Personal Info
+        function editPersonalInfo() {
+            alert('Edit profile feature - Coming soon! You will be able to update your personal and farm details.');
+        }
+
+        // Save Personal Information
+        function savePersonalInfo() {
+            const fullName = document.getElementById('profileFullName').value.trim();
+            const email = document.getElementById('profileEmail').value.trim();
+            const mobile = document.getElementById('profileMobile').value.trim();
+            const location = document.getElementById('profileLocation').value.trim();
+            const area = document.getElementById('profileArea').value.trim();
+            const landType = document.getElementById('profileLandType').value;
+            const crops = document.getElementById('profileCrops').value.trim();
+
+            if (!fullName || !email || !mobile || !location || !area || landType === 'Select land type' || !crops) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            // Save to localStorage
+            const personalInfo = {
+                fullName: fullName,
+                email: email,
+                mobile: mobile,
+                location: location,
+                area: area,
+                landType: landType,
+                crops: crops,
+                farmId: 'FARM-' + new Date().getFullYear() + '-' + Math.floor(Math.random() * 9999)
+            };
+
+            localStorage.setItem('personalInfo', JSON.stringify(personalInfo));
+            localStorage.setItem('farmerName', fullName);
+            localStorage.setItem('userEmail', email);
+
+            alert('✓ Personal information saved successfully!');
+            
+            // Update header
+            document.getElementById('userName').textContent = 'Welcome, ' + fullName;
+            document.getElementById('dropdownName').textContent = fullName;
+            document.getElementById('dropdownEmail').textContent = email;
+        }
+
+        // Clear Personal Information
+        function clearPersonalInfo() {
+            if (confirm('Are you sure you want to clear all fields?')) {
+                document.getElementById('profileFullName').value = '';
+                document.getElementById('profileEmail').value = '';
+                document.getElementById('profileMobile').value = '';
+                document.getElementById('profileLocation').value = '';
+                document.getElementById('profileArea').value = '';
+                document.getElementById('profileLandType').value = 'Select land type';
+                document.getElementById('profileCrops').value = '';
+                
+                alert('All fields cleared!');
+            }
+        }
+
+        // Apply for Loan
+        function applyForLoan() {
+            alert('Loan Application - Coming soon! Redirect to bank partner portal.');
+        }
+
+        // Enroll in Scheme
+        function enrollScheme() {
+            alert('Scheme Enrollment - Coming soon! You will be redirected to the government portal.');
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('farmerName');
+                localStorage.removeItem('userEmail');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Open Modal
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        // Close Modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+            if (event.target.classList.contains('profile-modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Open Section
+        function openSection(section) {
+            if (section === 'dashboard') {
+                document.getElementById('dashboard-section').classList.remove('hidden');
+            }
+        }
+
+        // Setup file upload with drag & drop
+        function setupFileUpload() {
+            const fileInput = document.getElementById('pestImage');
+            const fileLabel = document.getElementById('pestLabel');
+
+            if (!fileLabel) return;
+
+            fileLabel.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileLabel.classList.add('dragover');
+            });
+
+            fileLabel.addEventListener('dragleave', () => {
+                fileLabel.classList.remove('dragover');
+            });
+
+            fileLabel.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileLabel.classList.remove('dragover');
+                fileInput.files = e.dataTransfer.files;
+                showImagePreview();
+            });
+
+            fileInput.addEventListener('change', showImagePreview);
+        }
+
+        function showImagePreview() {
+            const fileInput = document.getElementById('pestImage');
+            const preview = document.getElementById('imagePreview');
+            
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.innerHTML = `<img src="${e.target.result}" style="max-width: 100%; border-radius: 5px;">`;
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            }
+        }
+
+        // Crop Recommendations Analysis
+        function analyzeCrops() {
+            const location = document.getElementById('cropLocation').value;
+            const soilType = document.getElementById('soilType').value;
+            const phLevel = document.getElementById('phLevel').value;
+            const rainfall = document.getElementById('rainfall').value;
+            const temperature = document.getElementById('temperature').value;
+
+            if (!location || soilType === 'Select soil type' || !phLevel || !rainfall || !temperature) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            showLoading('cropResults');
+
+            setTimeout(() => {
+                let recommendations = [];
+                
+                if (soilType === 'Loamy' && phLevel >= 6.5 && phLevel <= 7.5) {
+                    recommendations = [
+                        { crop: 'Wheat', suitability: '95%', yield: '5-6 tons/hectare', season: 'Winter' },
+                        { crop: 'Rice', suitability: '92%', yield: '4-5 tons/hectare', season: 'Monsoon' },
+                        { crop: 'Maize', suitability: '88%', yield: '4-5 tons/hectare', season: 'Summer' }
+                    ];
+                } else if (soilType === 'Sandy' && rainfall < 600) {
+                    recommendations = [
+                        { crop: 'Jowar', suitability: '90%', yield: '2-3 tons/hectare', season: 'Summer' },
+                        { crop: 'Bajra', suitability: '88%', yield: '1.5-2 tons/hectare', season: 'Summer' },
+                        { crop: 'Groundnut', suitability: '85%', yield: '1.5-2 tons/hectare', season: 'Summer' }
+                    ];
+                } else if (soilType === 'Clay' && phLevel <= 7) {
+                    recommendations = [
+                        { crop: 'Cotton', suitability: '90%', yield: '15-20 bales/hectare', season: 'Summer' },
+                        { crop: 'Sugarcane', suitability: '88%', yield: '40-50 tons/hectare', season: 'Year-round' },
+                        { crop: 'Rice', suitability: '85%', yield: '4-5 tons/hectare', season: 'Monsoon' }
+                    ];
+                } else {
+                    recommendations = [
+                        { crop: 'Vegetables', suitability: '80%', yield: '20-30 tons/hectare', season: 'All seasons' },
+                        { crop: 'Pulses', suitability: '75%', yield: '2-3 tons/hectare', season: 'Winter' }
+                    ];
+                }
+
+                let html = '<div class="alert alert-success">✓ Analysis Complete! Top recommendations for your farm:</div>';
+                html += '<div class="results-container">';
+                
+                recommendations.forEach(rec => {
+                    html += `<div class="result-item">
+                        <h3>${rec.crop}</h3>
+                        <p><strong>Suitability:</strong> ${rec.suitability}</p>
+                        <p><strong>Expected Yield:</strong> ${rec.yield}</p>
+                        <p><strong>Best Season:</strong> ${rec.season}</p>
+                    </div>`;
+                });
+                
+                html += '</div>';
+                document.getElementById('cropResults').innerHTML = html;
+            }, 1500);
+        }
+
+        // Soil Analysis
+        function analyzeSoil() {
+            const farmName = document.getElementById('farmName').value;
+            const ph = document.getElementById('soilPH').value;
+            const nitrogen = document.getElementById('nitrogen').value;
+            const phosphorus = document.getElementById('phosphorus').value;
+            const potassium = document.getElementById('potassium').value;
+
+            if (!farmName || !ph || !nitrogen || !phosphorus || !potassium) {
+                alert('Please fill all required fields');
+                return;
+            }
+
+            showLoading('soilResults');
+
+            setTimeout(() => {
+                let recommendations = [];
+                let soilHealth = 'Good';
+                let color = '#4CAF50';
+
+                if (ph < 6 || ph > 8) {
+                    recommendations.push('pH is outside ideal range (6.5-7.5). Consider lime application for acidic soil or sulfur for alkaline soil.');
+                    soilHealth = 'Fair';
+                    color = '#ff9800';
+                }
+                
+                if (nitrogen < 20) {
+                    recommendations.push('Nitrogen levels are low. Apply nitrogen fertilizers or legume crops to improve nitrogen content.');
+                } else if (nitrogen > 100) {
+                    recommendations.push('Nitrogen levels are high. Reduce nitrogen application and allow soil to stabilize.');
+                }
+
+                if (phosphorus < 15) {
+                    recommendations.push('Phosphorus is deficient. Apply phosphate-rich fertilizers (DAP or SSP).');
+                }
+
+                if (potassium < 100) {
+                    recommendations.push('Potassium levels are low. Apply potassium nitrate or muriate of potash.');
+                }
+
+                if (recommendations.length === 0) {
+                    recommendations.push('Soil nutrient levels are optimal! Maintain current fertilizer schedule.');
+                }
+
+                let html = `<div class="alert alert-info">📊 Soil Analysis Report for ${farmName}</div>`;
+                html += `<div class="results-container" style="border-left-color: ${color};">`;
+                html += `<h3 style="color: ${color};">Soil Health: ${soilHealth}</h3>`;
+                
+                recommendations.forEach(rec => {
+                    html += `<div class="result-item"><p>✓ ${rec}</p></div>`;
+                });
+                
+                html += '</div>';
+                document.getElementById('soilResults').innerHTML = html;
+            }, 1500);
+        }
+
+        // Pest Detection
+        function analyzePest() {
+            const crop = document.getElementById('affectedCrop').value;
+            const symptoms = document.getElementById('symptoms').value;
+            const fileInput = document.getElementById('pestImage');
+
+            if (crop === 'Select crop' || !symptoms || !fileInput.files[0]) {
+                alert('Please fill all fields and upload an image');
+                return;
+            }
+
+            showLoading('pestResults');
+
+            setTimeout(() => {
+                const pests = [
+                    { name: 'Aphids', severity: 'Low', remedy: 'Spray neem oil or use insecticidal soap' },
+                    { name: 'Leaf Spot', severity: 'Medium', remedy: 'Apply fungicide like mancozeb weekly' },
+                    { name: 'Whitefly', severity: 'Medium', remedy: 'Use yellow sticky traps and spray pesticides' }
+                ];
+
+                let html = '<div class="alert alert-warning">⚠ Detection Results</div>';
+                html += '<div class="results-container">';
+                
+                pests.forEach(pest => {
+                    html += `<div class="result-item">
+                        <h3>${pest.name}</h3>
+                        <p><strong>Severity:</strong> ${pest.severity}</p>
+                        <p><strong>Recommended Remedy:</strong> ${pest.remedy}</p>
+                        <p><strong>Application:</strong> Apply at 7-day intervals until symptoms disappear</p>
+                    </div>`;
+                });
+                
+                html += '<div class="result-item" style="background: #f0f0f0;"><p>💡 <strong>Preventive Measures:</strong> Regular field monitoring, crop rotation, and removal of affected plants can prevent future infestations.</p></div>';
+                html += '</div>';
+                document.getElementById('pestResults').innerHTML = html;
+            }, 1500);
+        }
+
+        // Weather Alerts
+        function getWeatherAlerts() {
+            const location = document.getElementById('weatherLocation').value;
+
+            if (!location) {
+                alert('Please enter a location');
+                return;
+            }
+
+            showLoading('weatherAlerts');
+
+            setTimeout(() => {
+                let html = `<div class="alert alert-info">📍 Weather Alerts for ${location}</div>`;
+                html += '<div class="results-container">';
+                
+                const alerts = [
+                    { type: 'Rainfall', icon: '🌧️', message: 'Heavy rainfall expected in 2-3 days. Plan irrigation accordingly.', severity: 'info' },
+                    { type: 'Temperature', icon: '🌡️', message: 'Temperature rising to 38°C. Increase irrigation frequency.', severity: 'warning' },
+                    { type: 'Harvest Alert', icon: '🌾', message: 'Ideal conditions for harvesting in next 5 days.', severity: 'success' },
+                    { type: 'Pest Risk', icon: '🐛', message: 'Warm and humid conditions favor pest development. Monitor crops.', severity: 'warning' }
+                ];
+
+                alerts.forEach(alert => {
+                    const alertClass = `alert-${alert.severity}`;
+                    html += `<div class="result-item">
+                        <h3>${alert.icon} ${alert.type}</h3>
+                        <p>${alert.message}</p>
+                    </div>`;
+                });
+                
+                html += '</div>';
+                document.getElementById('weatherAlerts').innerHTML = html;
+            }, 1500);
+        }
+
+        // Market Insights
+        function getMarketInsights() {
+            const crop = document.getElementById('marketCrop').value;
+            const location = document.getElementById('marketLocation').value;
+
+            if (crop === 'Select crop' || !location) {
+                alert('Please select crop and location');
+                return;
+            }
+
+            showLoading('marketResults');
+
+            setTimeout(() => {
+                let html = `<div class="alert alert-success">📊 Market Prices for ${crop} in ${location}</div>`;
+                html += '<div class="results-container">';
+                
+                const prices = [
+                    { date: 'Today', price: '₹2,800', trend: '↑ +2%' },
+                    { date: 'Yesterday', price: '₹2,745', trend: '↓ -1%' },
+                    { date: 'Last Week', price: '₹2,650', trend: '↑ +5%' }
+                ];
+
+                html += '<h3 style="color: #4CAF50;">Price Trends</h3>';
+                prices.forEach(p => {
+                    html += `<div class="result-item">
+                        <p><strong>${p.date}:</strong> ${p.price}/quintal (${p.trend})</p>
+                    </div>`;
+                });
+                
+                html += '<div class="result-item" style="background: #f0f0f0; margin-top: 1rem;"><p>💡 <strong>Market Insight:</strong> Prices are on an upward trend. Consider selling in the next 2-3 days for better returns.</p></div>';
+                html += '</div>';
+                document.getElementById('marketResults').innerHTML = html;
+            }, 1500);
+        }
+
+        // Irrigation Tips
+        function getIrrigationTips() {
+            const crop = document.getElementById('irrigationCrop').value;
+            const soilType = document.getElementById('irrigationSoilType').value;
+            const moisture = document.getElementById('currentMoisture').value;
+            const method = document.getElementById('irrigationMethod').value;
+
+            if (crop === 'Select crop' || soilType === 'Select soil type' || !moisture || method === 'Select method') {
+                alert('Please fill all fields');
+                return;
+            }
+
+            showLoading('irrigationResults');
+
+            setTimeout(() => {
+                let waterNeeds = 'Moderate';
+                let irrigationSchedule = '';
+                let waterSavingTips = [];
+
+                if (crop === 'Rice') {
+                    waterNeeds = 'High (1000-1500 mm)';
+                    irrigationSchedule = 'Continuous submergence or intermittent irrigation';
+                    waterSavingTips = [
+                        'Use drip irrigation to save 20-30% water',
+                        'Alternate wetting and drying method',
+                        'Mulching reduces evaporation'
+                    ];
+                } else if (crop === 'Wheat') {
+                    waterNeeds = 'Medium (400-500 mm)';
+                    irrigationSchedule = '4-5 irrigations during crop period';
+                    waterSavingTips = [
+                        'Apply at critical growth stages',
+                        'Use micro-sprinkler for uniform water distribution',
+                        'Deficit irrigation at grain filling stage'
+                    ];
+                }
+
+                let html = `<div class="alert alert-info">💧 Smart Irrigation Recommendations for ${crop}</div>`;
+                html += '<div class="results-container">';
+                
+                html += `<div class="result-item">
+                    <h3>Water Requirements</h3>
+                    <p><strong>Total Water Needed:</strong> ${waterNeeds}</p>
+                    <p><strong>Irrigation Schedule:</strong> ${irrigationSchedule}</p>
+                    <p><strong>Current Soil Moisture:</strong> ${moisture}%</p>
+                    <p><strong>Action:</strong> ${moisture < 40 ? '⚠ Irrigate now' : '✓ Wait 2-3 days before next irrigation'}</p>
+                </div>`;
+
+                html += '<div class="result-item"><h3>Water-Saving Tips</h3>';
+                waterSavingTips.forEach(tip => {
+                    html += `<p>• ${tip}</p>`;
+                });
+                html += '</div>';
+
+                html += '<div class="result-item" style="background: #f0f0f0;"><p>💡 <strong>Cost Benefit:</strong> Optimized irrigation can save 20-40% water while maintaining/improving yield.</p></div>';
+                html += '</div>';
+                document.getElementById('irrigationResults').innerHTML = html;
+            }, 1500);
+        }
+
+        // Loading indicator
+        function showLoading(elementId) {
+            document.getElementById(elementId).innerHTML = '<div class="spinner"></div>';
+        }
+    </script>
+</body>
+</html>
